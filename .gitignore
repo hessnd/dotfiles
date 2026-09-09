@@ -1,5 +1,19 @@
+# Resolved secrets - never commit. Keys live in 1Password; .env.op is the
+# local plaintext cache that `load-keys` reads.
+.env.*
+
+# Dependencies
+node_modules/
+
+# macOS (both cases: core.ignorecase hides the mismatch on this machine,
+# but not on a case-sensitive filesystem)
+.DS_Store
+.DS_store
+
+# Plugin manager artifacts
 nvim/plugged
 nvim/plugin/packer_compiled.lua
-.DS_store
 tmux/plugins
-.env.*
+
+# Agent session scratch
+tasks/
