@@ -1,30 +1,29 @@
+#!/usr/bin/env bash
 set -e
 
-# Change shell to zsh
-chsh -s "$(which zsh)"
+DOTFILES="$HOME/dotfiles"
+NU_CONFIG_DIR="$HOME/Library/Application Support/nushell"
 
-echo -n "remove default files..."
-rm "$HOME/.zshrc"
+echo "==> Homebrew packages"
+brew install nushell git node neovim lua lua-language-server zoxide fzf bat lazygit
 
-echo -n "SymLinking dotfiles..."
-ln -s "$HOME/dotfiles/zshrc" "$HOME/.zshrc"
-ln -s "$HOME/dotfiles/tmux" "$HOME/.config/tmux"
-ln -s "$HOME/dotfiles/lazygit" "$HOME/.config/lazygit"
-ln -s "$HOME/dotfiles/nvim-lazy" "$HOME/.config/nvim"
+echo "==> Symlinking dotfiles"
+mkdir -p "$HOME/.config" "$NU_CONFIG_DIR"
+ln -sfn "$DOTFILES/nushell/config.nu" "$NU_CONFIG_DIR/config.nu"
+ln -sfn "$DOTFILES/tmux"             "$HOME/.config/tmux"
+ln -sfn "$DOTFILES/lazygit"          "$HOME/.config/lazygit"
+ln -sfn "$DOTFILES/nvim"             "$HOME/.config/nvim"
+ln -sfn "$DOTFILES/ghostty"          "$HOME/.config/ghostty"
 
-echo -n "Setting italics in vim"
-tic xterm-256color-italic.terminfo
-echo 'done!'
+echo "==> Regenerating zoxide integration"
+zoxide init nushell > "$DOTFILES/nushell/zoxide.nu"
 
-#Brew specific installs
-brew install git
-brew install node
-brew install neovim
-brew install treesitter
-brew install lua
-brew install lua-language-server
+echo "==> Making nushell the default shell"
+NU_BIN="$(command -v nu)"
+grep -qxF "$NU_BIN" /etc/shells || echo "$NU_BIN" | sudo tee -a /etc/shells >/dev/null
+[ "$SHELL" = "$NU_BIN" ] || chsh -s "$NU_BIN"
 
-# NPM installs
-npm install -g @fsouza/prettierd
-npm install -g eslint_d
-npm install -g typescript-language-server
+echo "==> Global npm tools"
+npm install -g @fsouza/prettierd eslint_d typescript-language-server
+
+echo "done! open a new terminal to land in nushell."
