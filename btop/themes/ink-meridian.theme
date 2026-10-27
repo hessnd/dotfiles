@@ -1,0 +1,58 @@
+# Ink Meridian btop theme
+# Mirrors Rex's active Ink Meridian dark palette.
+# Source: Rex Beta.app/.../SuperUI_SuperDesignTokens.bundle/.../themes.json
+
+# Main background and foreground
+# Rex terminal background: #101623; terminal foreground: #CCD6EA
+theme[main_bg]="#101623"
+theme[main_fg]="#CCD6EA"
+
+# Rex accent and selection
+theme[title]="#83A8F2"
+theme[hi_fg]="#83A8F2"
+theme[selected_bg]="#26365A"
+theme[selected_fg]="#E6ECF7"
+
+# Rex secondary content and borders
+theme[inactive_fg]="#8490A0"
+theme[proc_misc]="#67B7CF"
+theme[cpu_box]="#434A5A"
+theme[mem_box]="#434A5A"
+theme[net_box]="#434A5A"
+theme[proc_box]="#434A5A"
+theme[div_line]="#434A5A"
+
+# CPU temperature and activity: green → amber → red
+theme[temp_start]="#7CBF8E"
+theme[temp_mid]="#D9B06E"
+theme[temp_end]="#DE6E7C"
+theme[cpu_start]="#7CBF8E"
+theme[cpu_mid]="#D9B06E"
+theme[cpu_end]="#DE6E7C"
+
+# Memory and disk meters
+theme[free_start]="#DE6E7C"
+theme[free_mid]="#EC8B97"
+theme[free_end]="#E6ECF7"
+theme[cached_start]="#D9B06E"
+theme[cached_mid]="#E9C78C"
+theme[cached_end]="#E6ECF7"
+theme[available_start]="#A687E0"
+theme[available_mid]="#BDA3EC"
+theme[available_end]="#E6ECF7"
+theme[used_start]="#6F96E8"
+theme[used_mid]="#8DB0F2"
+theme[used_end]="#E6ECF7"
+
+# Network traffic
+theme[download_start]="#6F96E8"
+theme[download_mid]="#8DB0F2"
+theme[download_end]="#87CEE2"
+theme[upload_start]="#A687E0"
+theme[upload_mid]="#BDA3EC"
+theme[upload_end]="#E9C78C"
+
+# Per-process usage gradient
+theme[process_start]="#7CBF8E"
+theme[process_mid]="#D9B06E"
+theme[process_end]="#DE6E7C"

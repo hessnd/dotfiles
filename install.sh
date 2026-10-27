@@ -5,7 +5,7 @@ DOTFILES="$HOME/dotfiles"
 NU_CONFIG_DIR="$HOME/Library/Application Support/nushell"
 
 echo "==> Homebrew packages"
-brew install nushell git node neovim lua lua-language-server zoxide fzf bat lazygit
+brew install nushell git node neovim lua lua-language-server zoxide fzf bat lazygit btop
 
 echo "==> Symlinking dotfiles"
 mkdir -p "$HOME/.config" "$NU_CONFIG_DIR"
@@ -14,6 +14,7 @@ ln -sfn "$DOTFILES/tmux"             "$HOME/.config/tmux"
 ln -sfn "$DOTFILES/lazygit"          "$HOME/.config/lazygit"
 ln -sfn "$DOTFILES/nvim"             "$HOME/.config/nvim"
 ln -sfn "$DOTFILES/ghostty"          "$HOME/.config/ghostty"
+ln -sfn "$DOTFILES/btop"             "$HOME/.config/btop"
 
 echo "==> Regenerating zoxide integration"
 zoxide init nushell > "$DOTFILES/nushell/zoxide.nu"
