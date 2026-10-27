@@ -14,7 +14,7 @@ theme[selected_bg]="#26365A"
 theme[selected_fg]="#E6ECF7"
 
 # Rex secondary content and borders
-theme[inactive_fg]="#8490A0"
+theme[inactive_fg]="#848D9F"
 theme[proc_misc]="#67B7CF"
 theme[cpu_box]="#434A5A"
 theme[mem_box]="#434A5A"
