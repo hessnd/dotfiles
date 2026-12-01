@@ -1,5 +1,16 @@
 return {
   { import = "lazyvim.plugins.extras.lang.typescript" },
+  -- {
+  --   "Exafunction/codeium.nvim",
+  --   opts = {
+  --     virtual_text = {
+  --       key_bindings = {
+  --         next = "<M-]>",
+  --         prev = "<M-[>",
+  --       },
+  --     },
+  --   },
+  -- },
   {
     "neovim/nvim-lspconfig",
     opts = {
@@ -24,18 +35,10 @@ return {
             "typescript.tsx",
           },
           root_markers = {
-            ".git",
-            "package.json",
-            "tsconfig.common.json",
             "tsconfig.json",
+            "tsconfig.common.json",
+            "package.json",
           },
-          -- root_dir = require("lspconfig.util").root_pattern(
-          --   -- "package.json",
-          --   -- "tsconfig.json",
-          --   ".git"
-          --   -- "tsconfig.common.json",
-          --   -- vim.fn.getcwd()
-          -- ),
           settings = {
             complete_function_calls = true,
             vtsls = {
@@ -49,6 +52,32 @@ return {
               },
             },
             typescript = {
+              -- Memory & watcher tuning for large monorepos (e.g. ~/Developer/jupiter).
+              -- NOTE: these MUST live under `typescript.tsserver`. vtsls reads
+              -- `typescript.tsserver.maxTsServerMemory` / `typescript.tsserver.watchOptions`
+              -- via VS Code's configuration key path; any nesting under `vtsls.tsserver`
+              -- is silently ignored (default cap is 3072 MB, which OOM's in jupiter).
+              tsserver = {
+                -- Raise heap ceiling well above the 3 GB default.
+                maxTsServerMemory = 12288,
+                -- vtsls docs: to use >4 GB, tsserver must run under a custom node
+                -- binary. Point at the user's `n`-managed node (64-bit, current LTS).
+                nodePath = vim.fn.expand("~/.n/bin/node"),
+                watchOptions = {
+                  watchFile = "useFsEventsOnParentDirectory",
+                  watchDirectory = "useFsEvents",
+                  fallbackPolling = "dynamicPriority",
+                  excludeDirectories = {
+                    "**/node_modules",
+                    "**/.yarn",
+                    "**/.nx",
+                    "**/dist",
+                    "**/build",
+                    "**/.next",
+                    "**/coverage",
+                  },
+                },
+              },
               updateImportsOnFileMove = { enabled = "always" },
               suggest = {
                 completeFunctionCalls = true,
@@ -67,7 +96,8 @@ return {
             {
               "gD",
               function()
-                local params = vim.lsp.util.make_position_params()
+                local win = vim.api.nvim_get_current_win()
+                local params = vim.lsp.util.make_position_params(win, "utf-16")
                 LazyVim.lsp.execute({
                   command = "typescript.goToSourceDefinition",
                   arguments = { params.textDocument.uri, params.position },
@@ -87,21 +117,10 @@ return {
               end,
               desc = "File References",
             },
-            { "<leader>cR", "<cmd>TypescriptRenameFile<CR>", desc = "Rename File" },
-            {
-              "<leader>co",
-              LazyVim.lsp.action["source.organizeImports"],
-              desc = "Organize Imports",
-            },
             {
               "<leader>cM",
               LazyVim.lsp.action["source.addMissingImports.ts"],
               desc = "Add missing imports",
-            },
-            {
-              "<leader>cu",
-              LazyVim.lsp.action["source.removeUnused.ts"],
-              desc = "Remove unused imports",
             },
             {
               "<leader>cD",
@@ -111,7 +130,11 @@ return {
             {
               "<leader>cV",
               function()
-                LazyVim.lsp.execute({ command = "typescript.selectTypeScriptVersion" })
+                LazyVim.lsp.execute({
+                  title = "Select Typescript Version",
+                  filter = "vtsls",
+                  command = "typescript.selectTypeScriptVersion",
+                })
               end,
               desc = "Select TS workspace version",
             },
@@ -120,7 +143,7 @@ return {
       },
       setup = {
         eslint = function()
-          require("lazyvim.util").lsp.on_attach(function(client)
+          Snacks.util.lsp.on({ method = "attach" }, function(buffer, client)
             if client.name == "eslint" then
               client.server_capabilities.documentFormattingProvider = true
             elseif client.name == "tsserver" then
@@ -137,20 +160,20 @@ return {
           return true
         end,
         vtsls = function(_, opts)
-          LazyVim.lsp.on_attach(function(client, buffer)
+          Snacks.util.lsp.on({ name = "vtsls" }, function(buffer, client)
             client.commands["_typescript.moveToFileRefactoring"] = function(command, ctx)
               ---@type string, string, lsp.Range
               local action, uri, range = unpack(command.arguments)
 
               local function move(newf)
-                client.request("workspace/executeCommand", {
+                client:request("workspace/executeCommand", {
                   command = command.command,
                   arguments = { action, uri, range, newf },
                 })
               end
 
               local fname = vim.uri_to_fname(uri)
-              client.request("workspace/executeCommand", {
+              client:request("workspace/executeCommand", {
                 command = "typescript.tsserverRequest",
                 arguments = {
                   "getMoveToRefactoringFileSuggestions",
@@ -186,7 +209,7 @@ return {
                 end)
               end)
             end
-          end, "vtsls")
+          end)
           -- copy typescript settings to javascript
           opts.settings.javascript =
             vim.tbl_deep_extend("force", {}, opts.settings.typescript, opts.settings.javascript or {})
