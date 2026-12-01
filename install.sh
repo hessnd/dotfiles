@@ -15,6 +15,7 @@ ln -sfn "$DOTFILES/lazygit"          "$HOME/.config/lazygit"
 ln -sfn "$DOTFILES/nvim"             "$HOME/.config/nvim"
 ln -sfn "$DOTFILES/ghostty"          "$HOME/.config/ghostty"
 ln -sfn "$DOTFILES/btop"             "$HOME/.config/btop"
+ln -sfn "$DOTFILES/rex"              "$HOME/.config/rex"
 
 echo "==> Regenerating zoxide integration"
 zoxide init nushell > "$DOTFILES/nushell/zoxide.nu"
